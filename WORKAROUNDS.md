@@ -27,6 +27,31 @@ delete both.
 - **Remove when:** a newer new-feature driver passes that reproducer (the
   `original` shader compiles). Switch back to `branch = "latest"`.
 
+### NVIDIA pinned at 595.112.07 (620 open-module bugs)
+
+- **Where:** `modules/nixos/nvidia.nix` (`hardware.nvidia.package`, via
+  `nvidiaPackages.mkDriver`)
+- **Why:** nixpkgs' `production` moved from 595.112.07 to 620.73.04. The 620
+  open kernel modules have two open bugs whose fixes are in no release:
+  - NVIDIA/open-gpu-kernel-modules #1540: a failed mapping insert
+    (`intermapRegisterDmaMapping: Failed to insert new mapping node`) corrupts
+    the driver's mapping tree. A later free then freezes the whole desktop
+    with no Xid. Reported on an RTX 4080 under vkd3d-proton. Fix: PR #1542.
+  - #1408: a failed channel-group construction under VRAM pressure leaks a
+    GSP object, and every later channel allocation fails until reboot.
+    Reported from 615.71.09 on. Fix: PR #1398 (not run on a card by its
+    author).
+
+  navi's kernel log on 595.112.07 shows neither. The five hashes are nixpkgs'
+  own for 595.112.07 (its former `production` entry). The open modules are no
+  longer in the binary cache at this version, so they build locally.
+- **Remove when:** NVIDIA ships a release containing the fix for #1540, and
+  #1408 is fixed or shown not to hit. Delete the `package` pin so `branch`
+  applies again.
+- **Bump:** none while held. If a newer kernel no longer builds 595.112.07,
+  hold the kernel too, or move to 620 with both PRs through `mkDriver`'s
+  `patchesOpen`.
+
 ## Pinned nixpkgs
 
 ### mickey's KDE stack held on Plasma 6.7 (X11)
