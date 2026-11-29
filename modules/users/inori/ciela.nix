@@ -32,6 +32,7 @@
     osu.enable = true;
 
     stremio.enable = true;
+    nuvio.enable = true;
     celluloid.enable = true;
     spotify.enable = true;
     okular.enable = true;
