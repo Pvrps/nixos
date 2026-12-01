@@ -6,18 +6,18 @@
 }: let
   cfg = config.custom.programs.discord;
 
-  autostartCommand = "nm-online -q --timeout=30 || true; vesktop --start-minimized > /dev/null 2>&1";
+  autostartCommand = "nm-online -q --timeout=30 || true; discord --start-minimized > /dev/null 2>&1";
 in {
   imports = [
     inputs.nixcord.homeModules.nixcord
   ];
 
   options.custom.programs.discord = {
-    enable = lib.mkEnableOption "Vesktop (Discord client) via nixcord";
+    enable = lib.mkEnableOption "Discord with Vencord via nixcord";
     autostart = lib.mkOption {
       type = lib.types.bool;
       default = true;
-      description = "Launch Vesktop (minimized) at compositor startup.";
+      description = "Launch Discord (minimized) at compositor startup.";
     };
     plugins = lib.mkOption {
       type = lib.types.attrsOf lib.types.anything;
@@ -100,22 +100,10 @@ in {
   config = lib.mkIf cfg.enable {
     programs.nixcord = {
       enable = true;
-      # Vesktop only. nixcord manages the official client by default, so it
-      # has to be turned off explicitly.
-      discord.enable = false;
-      vesktop = {
-        enable = true;
-        # Managed settings.json is rewritten on each activation; anything not
-        # listed here falls back to Vesktop's defaults.
+      discord = {
+        vencord.enable = true;
         settings = {
           arRPC = true;
-          tray = true;
-          minimizeToTray = true;
-          # The niri splash rule below matches title "Vesktop"; keep the
-          # splash on and the static title off so the main window never
-          # opens with that title.
-          enableSplashScreen = true;
-          staticTitle = false;
         };
       };
 
@@ -139,7 +127,8 @@ in {
 
     custom.programs.niri.windowRulesConfig = lib.mkIf config.custom.programs.niri.enable ''
       window-rule {
-          match app-id=r#"(?i)^vesktop$"# title=r#"^Vesktop$"#
+          match app-id="discord" title="Discord Updater"
+          match app-id="discord" title="Checking for updates..."
           open-floating true
           open-maximized false
       }
@@ -149,7 +138,8 @@ in {
       startupCommands = lib.optional cfg.autostart autostartCommand;
 
       windowRulesConfig = ''
-        window_rule=is_floating:1,app_id:(?i)^vesktop$,title:^Vesktop$
+        window_rule=is_floating:1,app_id:^discord$,title:^Discord Updater$
+        window_rule=is_floating:1,app_id:^discord$,title:^Checking for updates\.\.\.$
       '';
     };
   };
