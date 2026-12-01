@@ -33,6 +33,7 @@ in {
           ".cache/games"
           ".cache/mesa_shader_cache"
           ".cache/radv_builtin_shaders"
+          ".cache/longshot" # Longshot's SPIR-V shader store (~3.5G)
         ];
       };
     };
