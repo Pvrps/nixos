@@ -29,7 +29,7 @@ in {
       default = "standard";
       description = "Which foreground pairing to use for base05/base06.";
     };
-    kdeTargets = lib.mkEnableOption "KDE/Qt stylix targets (qt.platform=kde, disable kde target)";
+    kdeTargets = lib.mkEnableOption "KDE-native Qt theming (KDE platform theme, stylix kde and qt targets disabled)";
   };
 
   config = lib.mkIf cfg.enable {
@@ -104,8 +104,16 @@ in {
       }
       (lib.mkIf cfg.kdeTargets {
         targets.kde.enable = false;
-        targets.qt.platform = "kde";
+        targets.qt.enable = false;
       })
     ];
+
+    # Stylix's qt target only supports qtct and warns for any other platform,
+    # where all it does is set these three options. Set them directly instead.
+    qt = lib.mkIf cfg.kdeTargets {
+      enable = true;
+      style.name = "breeze";
+      platformTheme.name = "kde";
+    };
   };
 }

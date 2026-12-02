@@ -77,7 +77,6 @@ in {
         typingTweaks.enable = true;
         unlockedAvatarZoom.enable = true;
         whoReacted.enable = true;
-        youtubeAdblock.enable = true;
         streamingCodecDisabler = {
           enable = false;
           disableVp8Codec = false;

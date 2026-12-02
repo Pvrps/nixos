@@ -24,8 +24,12 @@ in {
         alsa.enable = true;
         alsa.support32Bit = true;
         pulse.enable = true;
-        jack.enable = true;
       };
+
+      # JACK clients are opt-in per app: `pw-jack <app>`. The global
+      # `services.pipewire.jack.enable` is deprecated (it puts PipeWire's
+      # libjack on everyone's LD_LIBRARY_PATH).
+      environment.systemPackages = [config.services.pipewire.package.jack];
     })
 
     (lib.mkIf cfg.lowLatency.enable {
