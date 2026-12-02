@@ -45,6 +45,7 @@ delete both.
   navi's kernel log on 595.112.07 shows neither. The five hashes are nixpkgs'
   own for 595.112.07 (its former `production` entry). The open modules are no
   longer in the binary cache at this version, so they build locally.
+
 - **Remove when:** NVIDIA ships a release containing the fix for #1540, and
   #1408 is fixed or shown not to hit. Delete the `package` pin so `branch`
   applies again.
@@ -125,21 +126,6 @@ delete both.
   `git ls-remote https://github.com/OpenAsar/arrpc refs/pull/143/head` and
   `nix-prefetch-github OpenAsar arrpc --rev <rev>`.
 
-### chatterino7-kick fork
-
-- **Where:** `modules/home/programs/communication/chatterino.nix`
-- **Why:** upstream chatterino2 has no Kick support (only the IRC `/kick`
-  command). This is the only fork with real Kick.com chat integration while
-  keeping all 7TV features (paints, personal emotes, animated avatars). The
-  fork's CMake `find_package()`s `Qt6::WebSockets`, which is absent from
-  nixpkgs' `common.nix` buildInputs, hence the added `qtwebsockets`.
-- **Remove when:** Kick support lands in upstream chatterino2.
-- **Bump:** `rev` is pinned to the head of the `002-polish-kick-integration`
-  branch. Update rev and hash together:
-  `git ls-remote https://github.com/sambegui/chatterino7 002-polish-kick-integration`
-  and
-  `nix run nixpkgs#nix-prefetch -- --unpack https://github.com/sambegui/chatterino7/archive/<rev>.tar.gz`.
-
 ### yazi Sixel alpha patch
 
 - **Where:** `modules/home/programs/files/yazi.nix`,
@@ -201,29 +187,6 @@ delete both.
 - **Remove when:** upstream fixes the controls overlay loop (e.g. snapshots
   only on change; draft PR #1039 only helps at GTK scale ≥ 2), or the lag
   turns out the same without these.
-
-### ani-cli `-c` resumes unfinished episodes
-
-- **Where:** `modules/home/patches/ani-cli-resume-continue.patch`, applied in
-  `modules/home/programs/media/ani-cli.nix`
-- **Why:** upstream `-c` always moves to the episode after the last one
-  played, even when it was closed halfway. The patch keeps the episode while
-  the player wrapper's per-episode watch-later directory has a position.
-- **Remove when:** upstream ani-cli gains a resume-aware continue (drop the
-  patch and the wrapper's watch-later handling together). If the patch stops
-  applying after an update, re-diff it against `process_hist_entry`.
-
-### npm override for `@modelcontextprotocol/node`
-
-- **Where:** `modules/home/programs/development/opencode/package.json`
-  (`overrides`). JSON has no comments, so the site is untagged.
-- **Why:** `@upstash/context7-mcp` pins `@modelcontextprotocol/node@2.1.1`,
-  which only allows `@hono/node-server` 1.x. Every 1.x release has an open
-  advisory, and `npm audit fix` downgrades to 1.19.9 (high severity), failing
-  the audit gate in `scripts/update-opencode-tools`. 2.1.2 also allows
-  `@hono/node-server` `^2.1.3`, which is clean.
-- **Remove when:** `@upstash/context7-mcp` depends on
-  `@modelcontextprotocol/node >=2.1.2`.
 
 ## Config overrides
 

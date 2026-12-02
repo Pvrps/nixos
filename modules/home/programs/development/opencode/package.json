@@ -3,9 +3,6 @@
   "version": "1.0.0",
   "private": true,
   "dependencies": {
-    "@upstash/context7-mcp": "4.7.0"
-  },
-  "overrides": {
-    "@modelcontextprotocol/node": "^2.1.2"
+    "@upstash/context7-mcp": "4.9.2"
   }
 }

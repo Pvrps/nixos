@@ -5,8 +5,8 @@ manual attention. Each site in the code carries a
 `# MAINTENANCE: ... see MAINTENANCE.md` comment, so
 `grep -rn MAINTENANCE` lists them all.
 
-Pins that are also workarounds (arrpc, chatterino, wallpaperengine-gui,
-xwayland-satellite) are documented, with their bump commands, in
+Pins that are also workarounds (arrpc, wallpaperengine-gui) are documented,
+with their bump commands, in
 [WORKAROUNDS.md](WORKAROUNDS.md).
 
 When adding a pin that won't be auto-bumped: tag the site, add an entry here.
