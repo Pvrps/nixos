@@ -23,7 +23,7 @@ fi
 
 flake_store=""
 for src in $(grep -oE '/nix/store/[a-z0-9]+-source' "$tmp" | sort -u); do
-  if [ -d "$src/modules/hosts" ]; then
+  if [ -d "$src/hosts" ]; then
     flake_store="$src"
     break
   fi
@@ -89,7 +89,7 @@ pkgs_in_trace=$(grep -oE "/pkgs/by-name/[a-z]{2}/[a-z0-9_-]+/" "$tmp" \
 found_any=0
 for kw in $keywords $pkgs_in_trace; do
   [ -z "$kw" ] && continue
-  matches=$(grep -rln --include='*.nix' "$kw" modules/ 2>/dev/null || true)
+  matches=$(grep -rln --include='*.nix' "$kw" hosts/ common/ users/ 2>/dev/null || true)
   if [ -n "$matches" ]; then
     found_any=1
     echo "  '$kw' →"

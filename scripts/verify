@@ -1,0 +1,86 @@
+#!/usr/bin/env bash
+# Shows which hosts a change affects, by comparing each host's system
+# derivation between a base commit and the working tree. Nothing is built.
+#
+#   scripts/verify              working tree vs HEAD
+#   scripts/verify main~1       working tree vs another commit
+#   scripts/verify --diff       also list what differs on each changed host
+#
+# "unchanged" means the host would build byte-for-byte the same system, so
+# there is nothing to deploy or test there.
+set -euo pipefail
+
+base=HEAD
+details=false
+for arg in "$@"; do
+  case "$arg" in
+  --diff) details=true ;;
+  -h | --help)
+    sed -n '2,10s/^# \{0,1\}//p' "$0"
+    exit 0
+    ;;
+  *) base=$arg ;;
+  esac
+done
+
+root=$(git rev-parse --show-toplevel)
+cd "$root"
+
+# Nix only sees files git knows about.
+untracked=$(git ls-files --others --exclude-standard)
+if [ -n "$untracked" ]; then
+  echo "warning: untracked files are invisible to Nix; 'git add' them first:" >&2
+  echo "$untracked" | sed 's/^/  /' >&2
+fi
+
+tmp=$(mktemp -d)
+cleanup() {
+  git worktree remove --force "$tmp/base" >/dev/null 2>&1 || true
+  rm -rf "$tmp"
+}
+trap cleanup EXIT
+git worktree add --detach "$tmp/base" "$base" >/dev/null 2>&1
+
+hashes() {
+  nix eval --impure --json --expr "
+    builtins.mapAttrs (_: host: host.config.system.build.toplevel.drvPath)
+      (builtins.getFlake \"git+file://$1\").nixosConfigurations" 2>"$tmp/err" || {
+    grep -v '^fetching\|^copying\|^warning: Git tree' "$tmp/err" >&2
+    exit 1
+  }
+}
+
+echo "Evaluating $base..." >&2
+hashes "$tmp/base" >"$tmp/old.json"
+echo "Evaluating the working tree..." >&2
+hashes "$root" >"$tmp/new.json"
+
+jq() { nix run nixpkgs#jq -- "$@"; }
+
+changed=()
+while IFS=$'\t' read -r host old new; do
+  if [ "$old" = "$new" ]; then
+    status="unchanged"
+  elif [ "$old" = "null" ]; then
+    status="new host"
+  elif [ "$new" = "null" ]; then
+    status="removed"
+  else
+    status="CHANGED"
+    changed+=("$host"$'\t'"$old"$'\t'"$new")
+  fi
+  printf '%-12s %s\n' "$host" "$status"
+done < <(jq -rn --slurpfile o "$tmp/old.json" --slurpfile n "$tmp/new.json" '
+  ($o[0] + $n[0] | keys[]) as $h | [$h, ($o[0][$h] // "null"), ($n[0][$h] // "null")] | @tsv')
+
+if $details; then
+  for entry in "${changed[@]}"; do
+    IFS=$'\t' read -r host old new <<<"$entry"
+    echo
+    echo "== $host: derivations that differ"
+    nix shell nixpkgs#nix-diff -c nix-diff --color never "$old" "$new" 2>/dev/null >"$tmp/diff.txt" || true
+    grep -o 'The input derivation named `[^`]*` differs' "$tmp/diff.txt" |
+      sed 's/The input derivation named `//; s/` differs//' | sort -u | sed 's/^/  ~ /'
+    grep -E '^ +[-+] [a-zA-Z0-9@._+-]+$' "$tmp/diff.txt" | sed 's/^ *//' | sort -u | sed 's/^/  /'
+  done
+fi

@@ -16,7 +16,7 @@ delete both.
 
 ### NVIDIA held on the production branch
 
-- **Where:** `modules/nixos/nvidia.nix` (`hardware.nvidia.branch`)
+- **Where:** `common/nixos/nvidia.nix` (`hardware.nvidia.branch`)
 - **Why:** the 615 new-feature branch (615.71.09, 615.78.08) has a shader
   compiler regression: a NULL+0x44 read at `libnvidia-gpucomp.so+0x433e9e9`
   during Vulkan pipeline compilation. It crashes DXVK/vkd3d-proton games
@@ -29,7 +29,7 @@ delete both.
 
 ### NVIDIA pinned at 595.112.07 (620 open-module bugs)
 
-- **Where:** `modules/nixos/nvidia.nix` (`hardware.nvidia.package`, via
+- **Where:** `common/nixos/nvidia.nix` (`hardware.nvidia.package`, via
   `nvidiaPackages.mkDriver`)
 - **Why:** nixpkgs' `production` moved from 595.112.07 to 620.73.04. The 620
   open kernel modules have two open bugs whose fixes are in no release:
@@ -58,7 +58,7 @@ delete both.
 ### mickey's KDE stack held on Plasma 6.7 (X11)
 
 - **Where:** `flake.nix` (`nixpkgs-plasma-x11`),
-  `modules/hosts/mickey/default.nix` (`kdePackages` overlay, `kwin-x11`)
+  `hosts/mickey/default.nix` (`kdePackages` overlay, `kwin-x11`)
 - **Why:** Plasma 6.8 is Wayland-only and nixpkgs removed `kwin-x11`. mickey
   needs X11 for unattended RustDesk: on Wayland RustDesk's root service
   captures through the ScreenCast portal, which KDE's `kde-authorized`
@@ -79,7 +79,7 @@ delete both.
 
 ### qBittorrent pinned to 5.2.x
 
-- **Where:** `modules/hosts/windwaker/services/qbittorrent.nix` (`image`)
+- **Where:** `hosts/windwaker/containers/qbittorrent.nix` (`image`)
 - **Why:** the `latest` tag moved to 5.3.0 (also bumps libtorrent 2.0.15 →
   2.1.2), which broke the private tracker. Pinned to the `5.2.4` tag (libtorrent
   2.0.15); podman-auto-update only follows rebuilds of that tag. 5.3's config
@@ -96,8 +96,7 @@ delete both.
 
 ### niri tearing fork (`urayde/niri`)
 
-- **Where:** `flake.nix` (`niri-tearing`), `modules/hosts/navi/session.nix`,
-  option `custom.niri.tearingFork`
+- **Where:** `flake.nix` (`niri-tearing`), `hosts/navi/session.nix`
 - **Why:** screen tearing (wp-tearing-control, `allow-tearing` window rule) plus
   explicit sync, rebased on upstream main periodically. Tracks the fork's
   latest commit via the nightly `flake update`. Built locally against our
@@ -111,8 +110,8 @@ delete both.
 
 ### arrpc (OpenAsar/arrpc PR #143)
 
-- **Where:** `modules/home/programs/communication/arrpc.nix`,
-  `modules/home/patches/arrpc.patch`
+- **Where:** `common/home/arrpc.nix`,
+  `common/home/arrpc.patch`
 - **Why:** the PR #143 branch drastically improves Linux/Proton game detection:
   - `ARRPC_BRIDGE_HOST` support (binds the WebSocket bridge to 127.0.0.1 by
     default)
@@ -128,54 +127,39 @@ delete both.
 
 ### yazi Sixel alpha patch
 
-- **Where:** `modules/home/programs/files/yazi.nix`,
-  `modules/home/patches/yazi-sixel-alpha.patch`
+- **Where:** `hosts/navi/users/purps/terminal.nix`,
+  `hosts/navi/users/purps/files/yazi-sixel-alpha.patch`
 - **Why:** yazi's Sixel encoder composites RGBA images onto black before
   palette-quantising, making dark content on transparent backgrounds invisible
   (black-on-black). Specific to Sixel (foot); KGP terminals like Ghostty are
   unaffected. The patch alpha-composites onto a neutral grey checkerboard
-  instead. Only applied when `custom.programs.foot` is enabled, so other hosts
+  instead. Only applied on navi, the one machine using foot, so other hosts
   keep the cached, unmodified `pkgs.yazi`.
 - **Remove when:** upstream yazi fixes Sixel alpha compositing.
 
 ### wallpaperengine-gui from a pinned commit
 
-- **Where:** `modules/home/programs/desktop/linux-wallpaperengine.nix`
+- **Where:** `hosts/ciela/users/inori/wallpaper-engine.nix`
 - **Why:** not packaged in nixpkgs.
 - **Remove when:** nixpkgs adds `wallpaperengine-gui`. Check nixpkgs first.
 - **Bump:** update `rev` and `hash` together.
 
-### CUDA onnxruntime for OBS background removal
-
-- **Where:** `modules/home/programs/media/obs.nix`
-- **Why:** `obs-backgroundremoval` uses onnxruntime, which is overridden with a
-  CUDA build on NVIDIA systems so inference runs on the GPU. onnxruntime
-  `dlopen()`s `libonnxruntime_providers_cuda.so` without listing its deps in
-  `NEEDED`, so inside the Flatpak sandbox the load needs both:
-  1. `LD_LIBRARY_PATH`, so the CUDA toolkit libs (cublas, cudart, ...) are
-     found transitively when the provider is opened.
-  2. `LD_PRELOAD` of `libnvrtc.so.12` and `libonnxruntime_providers_shared.so`,
-     which must be in the global symbol table before the provider is
-     `dlopen()`ed, since the provider has undefined references to both.
-- **Remove when:** the plugin or nixpkgs ships a working CUDA provider, or the
-  Flatpak sandbox loads it without the preload hack.
-
 ### osu! BASS device period via testing env var
 
-- **Where:** `modules/home/programs/gaming/osu.nix` (`osu` wrapper)
+- **Where:** `common/home/osu.nix` (`osu` wrapper)
 - **Why:** on Linux osu!lazer always asks BASS for a 10 ms device buffer and
   has no latency setting (the low-latency path, experimental WASAPI, is
   Windows-only). osu-framework reads `OSU_TEMP_TESTING_BASS_CONFIG_DEV_PERIOD`
   for testing. `-256` gives a 256-sample period, so the PipeWire graph drops to
   quantum 256 while osu! plays. This only helps because `min-quantum` in
-  `modules/nixos/audio.nix` is below 256.
+  `common/nixos/gaming.nix` is below 256.
 - **Remove when:** osu! gets an audio latency/period setting, or osu-framework
   drops the env var. Check `InitBass` in
   `osu.Framework/Audio/AudioManager.cs`.
 
 ### Nuvio lag mitigations via env vars
 
-- **Where:** `modules/home/programs/media/nuvio/_package.nix` (`profile`)
+- **Where:** `common/home/nuvio-package.nix` (`profile`)
 - **Why:** Nuvio Desktop's Linux UI and player controls are sluggish
   (NuvioMedia/NuvioDesktop#925, #1012). The player snapshots its WebKitGTK
   controls page and pushes it into mpv on every tick, pinning one core.
@@ -187,20 +171,3 @@ delete both.
 - **Remove when:** upstream fixes the controls overlay loop (e.g. snapshots
   only on change; draft PR #1039 only helps at GTK scale ≥ 2), or the lag
   turns out the same without these.
-
-## Config overrides
-
-### Hidden `build` agent in rea-vm
-
-- **Where:** `modules/home/programs/development/rea.nix`
-  (`custom.programs.opencode.settings.agents.build`)
-- **Why:** with `opencode --prompt`, the TUI can submit before the server has
-  applied the config's agents. `Agent.select` then finds no default and falls
-  back to the hard-coded id `build`, which is saved on the session. With
-  `build` disabled, the queued prompt never runs (`Failed to drain Session …
-Agent not found: "build"`) and the TUI hangs. So `build` stays defined as a
-  hidden copy of `re-lead`, and a session that loses the race still gets the
-  lead's model and permissions. Seen on opencode2 2.2.7.
-- **Remove when:** OpenCode resolves the session agent after config load
-  (`rea -m <question>` in a fresh VM never creates a `build` session). Then
-  go back to `build.disabled = true`.

@@ -1,21 +1,21 @@
 creation_rules:
-  - path_regex: modules/hosts/navi/_secrets\.yaml$
+  - path_regex: hosts/navi/secrets\.yaml$
     key_groups:
       - age:
           - age1hdsdpwmxzn35kmv5zkhwtkg0ntkgrdaczkh88xnydk73f707l4lswrqh86
-  - path_regex: modules/hosts/ciela/_secrets\.yaml$
+  - path_regex: hosts/ciela/secrets\.yaml$
     key_groups:
       - age:
           - age1cea9n52tw4x67xnw8l9cg6pnh02kfv3fls7tt3h6zgmdvkmsg4uqpyz7z3
-  - path_regex: modules/hosts/mickey/_secrets\.yaml$
+  - path_regex: hosts/mickey/secrets\.yaml$
     key_groups:
       - age:
           - age1aesmd0esqfkv9ms8g8ur0knjqvvymzhdj3q3zzq4yqewp8ykjgqswkm7gq
-  - path_regex: modules/hosts/windwaker/_secrets\.yaml$
+  - path_regex: hosts/windwaker/secrets\.yaml$
     key_groups:
       - age:
           - age1cvx2v7vcmf0y9vmsq3nhkxuwkvgdmwa00e44p7zn2cdq7mgs79qq5ej46s
-  - path_regex: modules/hosts/windwaker/services/_secrets\.yaml$
+  - path_regex: hosts/windwaker/containers/secrets\.yaml$
     key_groups:
       - age:
           - age1cvx2v7vcmf0y9vmsq3nhkxuwkvgdmwa00e44p7zn2cdq7mgs79qq5ej46s

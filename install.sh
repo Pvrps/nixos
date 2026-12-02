@@ -32,12 +32,12 @@ if [ -z "${1:-}" ]; then
   log_info "Without backup-file, <hostname>-backup.tar.zst.age is looked for in this"
   log_info 'directory and on mounted drives (/run/media, /media). See `just backup`.'
   log_info "Available hosts:"
-  ls -1 modules/hosts/ | grep -v '^\.'
+  ls -1 hosts/ | grep -v '^\.'
   exit 1
 fi
 
 HOST="$1"
-HOST_DIR="modules/hosts/$HOST"
+HOST_DIR="hosts/$HOST"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 if [ ! -d "$SCRIPT_DIR/$HOST_DIR" ]; then
@@ -99,7 +99,7 @@ if [ -n "$BACKUP_FILE" ]; then
   if [[ $restore =~ ^[Nn] ]]; then
     BACKUP_FILE=""
   else
-    TARGET_DEVICE=$(nix --experimental-features "nix-command flakes" eval --raw --file "./$HOST_DIR/_disko.nix" disko.devices.disk.main.device)
+    TARGET_DEVICE=$(nix --experimental-features "nix-command flakes" eval --raw --file "./$HOST_DIR/disko.nix" disko.devices.disk.main.device)
     TARGET_DISK=$(basename "$(readlink -f "$TARGET_DEVICE")")
     BACKUP_SOURCE=$(findmnt -nvo SOURCE -T "$BACKUP_FILE" | head -n1)
     BACKUP_DISK=$(lsblk -ndo PKNAME "$BACKUP_SOURCE" 2>/dev/null || true)
@@ -113,15 +113,15 @@ if [ -n "$BACKUP_FILE" ]; then
 fi
 
 log_info "Running disko to partition and format the disk for host '$HOST'..."
-log_warn "This will WIPE THE DISK specified in $HOST_DIR/_disko.nix!"
+log_warn "This will WIPE THE DISK specified in $HOST_DIR/disko.nix!"
 read -r -p "Are you sure you want to continue? (Y/n): " confirm
 if [[ $confirm =~ ^[Nn] ]]; then
   log_warn "Skipping disk partitioning."
 else
   log_info "Starting disk partitioning with disko..."
   DISKO_SRC=$(nix-shell -p jq --run "jq -r '.nodes.disko.locked | \"github:\\(.owner)/\\(.repo)/\\(.rev)\"' '$SCRIPT_DIR/flake.lock'")
-  if ! nix --experimental-features "nix-command flakes" run "${DISKO_SRC}" -- --mode disko ./$HOST_DIR/_disko.nix; then
-    log_error "Disko failed. Please check your _disko.nix configuration."
+  if ! nix --experimental-features "nix-command flakes" run "${DISKO_SRC}" -- --mode disko ./$HOST_DIR/disko.nix; then
+    log_error "Disko failed. Please check your disko.nix configuration."
     exit 1
   fi
   log_info "Disk partitioning completed successfully."
@@ -162,15 +162,15 @@ if [ -n "$BACKUP_FILE" ]; then
   done
 fi
 
-if [ -f "$SCRIPT_DIR/$HOST_DIR/_hardware.nix" ] && grep -q "fileSystems" "$SCRIPT_DIR/$HOST_DIR/_hardware.nix"; then
-  log_info "_hardware.nix already exists and seems populated; skipping generation."
+if [ -f "$SCRIPT_DIR/$HOST_DIR/hardware.nix" ] && grep -q "fileSystems" "$SCRIPT_DIR/$HOST_DIR/hardware.nix"; then
+  log_info "hardware.nix already exists and seems populated; skipping generation."
 else
   log_info "Generating hardware configuration..."
-  if ! nixos-generate-config --no-filesystems --show-hardware-config >"$SCRIPT_DIR/$HOST_DIR/_hardware.nix"; then
+  if ! nixos-generate-config --no-filesystems --show-hardware-config >"$SCRIPT_DIR/$HOST_DIR/hardware.nix"; then
     log_error "Failed to generate hardware configuration."
     exit 1
   fi
-  log_info "Hardware configuration saved to $HOST_DIR/_hardware.nix"
+  log_info "Hardware configuration saved to $HOST_DIR/hardware.nix"
 fi
 
 AGE_DIR="/mnt/persist/system/sops/age"
@@ -210,7 +210,7 @@ chown -R 0:0 "/mnt/persist/system"
 chmod 700 "$AGE_DIR"
 chmod 600 "$AGE_KEY_FILE"
 
-SECRETS_FILE="$SCRIPT_DIR/$HOST_DIR/_secrets.yaml"
+SECRETS_FILE="$SCRIPT_DIR/$HOST_DIR/secrets.yaml"
 PUBLIC_KEY=$(grep "# public key:" "$AGE_KEY_FILE" | sed 's/.*public key: //')
 
 if [ -z "$PUBLIC_KEY" ]; then
@@ -225,7 +225,7 @@ SOPS_YAML="$SCRIPT_DIR/.sops.yaml"
 if ! grep -q "$PUBLIC_KEY" "$SOPS_YAML"; then
   log_info "Adding new host rule to .sops.yaml..."
   cat >>"$SOPS_YAML" <<EOF
-  - path_regex: $HOST_DIR/_secrets\.yaml\$
+  - path_regex: $HOST_DIR/secrets\.yaml\$
     key_groups:
       - age:
           - $PUBLIC_KEY
@@ -271,7 +271,7 @@ done
 # 2. GENERATE SECRETS (Only runs if secrets.yaml is missing or empty)
 # =========================================================================
 
-SECRETS_FILE_PERSISTENT_EARLY="/mnt/persist/etc/nixos/modules/hosts/$HOST/_secrets.yaml"
+SECRETS_FILE_PERSISTENT_EARLY="/mnt/persist/etc/nixos/hosts/$HOST/secrets.yaml"
 # Check both the working copy and the persistent copy — on a re-run the
 # working copy may still be the unencrypted placeholder from git.
 SECRETS_ALREADY_ENCRYPTED=false
@@ -357,7 +357,7 @@ mkdir -p "$PERSISTENT_CONFIG"
 # Back up the persistent secrets file before overwriting — it may contain
 # previously injected secrets (e.g. github-ssh-key) that aren't in the
 # working copy.
-PERSISTENT_SECRETS_BAK="$PERSISTENT_CONFIG/modules/hosts/$HOST/_secrets.yaml"
+PERSISTENT_SECRETS_BAK="$PERSISTENT_CONFIG/hosts/$HOST/secrets.yaml"
 if grep -q "ENC\[AES256_GCM" "$PERSISTENT_SECRETS_BAK" 2>/dev/null; then
   cp "$PERSISTENT_SECRETS_BAK" "$SECRETS_FILE.bak"
 fi
@@ -369,7 +369,7 @@ chown -R 1000:100 "$PERSISTENT_CONFIG" 2>/dev/null || true
 # have had github-ssh-key injected) with the working copy. Restore it from a
 # backup taken before the copy.
 if [ -f "$SECRETS_FILE.bak" ]; then
-  cp "$SECRETS_FILE.bak" "$PERSISTENT_CONFIG/modules/hosts/$HOST/_secrets.yaml"
+  cp "$SECRETS_FILE.bak" "$PERSISTENT_CONFIG/hosts/$HOST/secrets.yaml"
   rm -f "$SECRETS_FILE.bak"
 fi
 
@@ -384,9 +384,9 @@ git -C "$PERSISTENT_CONFIG" -c "user.name=Automated Install" -c "user.email=inst
 # 3. INJECT EXTRA SECRETS via wormhole before nixos-install
 # =========================================================================
 # For each known secret key that requires a file (not a password), offer to
-# receive it via magic-wormhole and inject it directly into _secrets.yaml.
+# receive it via magic-wormhole and inject it directly into secrets.yaml.
 
-SECRETS_FILE_PERSISTENT="$PERSISTENT_CONFIG/modules/hosts/$HOST/_secrets.yaml"
+SECRETS_FILE_PERSISTENT="$PERSISTENT_CONFIG/hosts/$HOST/secrets.yaml"
 
 inject_secret_via_wormhole() {
   local secret_name="$1"

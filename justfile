@@ -2,19 +2,25 @@
 default:
     @just --list
 
-# Update flake inputs, pinned OpenCode MCP tools and REA
+# Update flake inputs and the pinned OpenCode MCP tools
 update:
     nix flake update
     nix shell nixpkgs#nodejs nixpkgs#prefetch-npm-deps -c scripts/update-opencode-tools
 
-# Edit a sops-encrypted secrets file
-# Optionally override the age key path (e.g. during install from live USB)
-#   just secrets                                                → _secrets.yaml
-#   just secrets services/_docker-secrets                       → services/_docker-secrets.yaml
-#   just secrets services/_docker-secrets windwaker             → override host
-# just secrets services/_docker-secrets windwaker /path/key   → override host + key
-secrets secretsfile="_secrets" host=`hostname` keyfile="/persist/system/sops/age/keys.txt":
-    @sudo SOPS_AGE_KEY_FILE={{ keyfile }} nix --extra-experimental-features "nix-command flakes" run nixpkgs#sops -- modules/hosts/{{ host }}/{{ secretsfile }}.yaml
+#   just secrets                               → hosts/<this host>/secrets.yaml
+#   just secrets containers/secrets            → hosts/<this host>/containers/secrets.yaml
+#   just secrets secrets windwaker             → another host's file
+#   just secrets secrets windwaker /path/key   → with another age key (e.g. from a live USB)
+[doc("Edit a sops-encrypted secrets file (run on the host that owns it)")]
+secrets secretsfile="secrets" host=`hostname` keyfile="/persist/system/sops/age/keys.txt":
+    @sudo SOPS_AGE_KEY_FILE={{ keyfile }} nix --extra-experimental-features "nix-command flakes" run nixpkgs#sops -- hosts/{{ host }}/{{ secretsfile }}.yaml
+
+#   just verify            → working tree vs HEAD
+#   just verify --diff     → also list what differs
+#   just verify main~1     → against another commit
+[doc("Show which hosts a change affects, without building")]
+verify *args:
+    @scripts/verify {{ args }}
 
 # Build and set the new configuration for the next boot
 boot host=`hostname`:
