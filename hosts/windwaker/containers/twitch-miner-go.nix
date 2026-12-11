@@ -8,9 +8,13 @@
   dir = "${dockerVolumeDir}/twitch-miner-go";
 in {
   # podman refuses to start a container whose bind-mount source is missing.
+  # Owned like the rest of /mnt/docker: tmpfiles rejects a root-owned directory
+  # under a purps-owned one as an unsafe path transition. The container runs
+  # as root, so it can still write here. data/ holds the Twitch login tokens.
   systemd.tmpfiles.rules = [
-    "d ${dir}/configs 0755 root root -"
-    "d ${dir}/data    0755 root root -"
+    "d ${dir}         0755 purps users -"
+    "d ${dir}/configs 0755 purps users -"
+    "d ${dir}/data    0700 purps users -"
   ];
 
   virtualisation.quadlet.containers.twitch-miner-go = mkContainer {
