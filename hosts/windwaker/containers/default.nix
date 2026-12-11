@@ -12,7 +12,7 @@
     ./cwa.nix
     ./suwayomi.nix
     ./asf.nix
-    ./twitchpointminer.nix
+    ./twitch-miner-go.nix
     ./beszel-hub.nix
     ./qbittorrent.nix
     ./purps-ca.nix
