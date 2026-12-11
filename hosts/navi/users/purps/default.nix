@@ -98,6 +98,11 @@
       install_url = "https://addons.mozilla.org/firefox/downloads/latest/mal-sync/latest.xpi";
       installation_mode = "force_installed";
     };
+    # Music Score Downloader
+    "{c88c53f2-6af9-4575-bea0-48e206743baf}" = {
+      install_url = "https://addons.mozilla.org/firefox/downloads/latest/music-score-downloader/latest.xpi";
+      installation_mode = "force_installed";
+    };
   };
 
   # Compositor-aware Steam launcher: focus an existing Steam window instead of
