@@ -13,7 +13,7 @@
     pname = "opencode-pinned-tools";
     version = "1.0.0";
     src = ./opencode;
-    npmDepsHash = "sha256-sv9Rgy+f7tx93yrUQDOkQFKF06LnwhwGe1ogcZR8jvw=";
+    npmDepsHash = "sha256-ukhRkAZfo4pXJEJk7cetYUEeDZ6nL8GGsYrRocjccqs=";
     dontNpmBuild = true;
     nativeBuildInputs = [pkgs.makeWrapper];
     installPhase = ''
