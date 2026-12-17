@@ -1,90 +1,64 @@
-# Discord with Vencord via nixcord, with the household plugin set.
+# Discord Phoenix (Discord's native Rust client) with the Sunbird plugin
+# runtime, via nixcord, with the household plugin set.
+#
+# Sunbird runs the Phoenix build it is pinned against, not the newest one, and
+# opens Phoenix's early-access gate at startup, so this works without Nitro.
 {inputs, ...}: {
   imports = [inputs.nixcord.homeModules.nixcord];
 
   programs.nixcord = {
     enable = true;
-    discord = {
-      vencord.enable = true;
-      settings = {
-        arRPC = true;
-      };
-    };
+    # Phoenix replaces the Electron client, and Vencord cannot load into it.
+    discord.enable = false;
 
-    config = {
-      useQuickCss = true;
-      frameless = true;
-      themeLinks = [
-      ];
-      plugins = {
-        clearUrls.enable = true;
-        dearrow.enable = true;
-        imageZoom.enable = true;
-        onePingPerDm.enable = true;
-        pinDms = {
-          enable = true;
-          canCollapseDmSection = true;
-          pinOrder = 1;
+    discord.phoenix = {
+      enable = true;
+      sunbird = {
+        enable = true;
+        # Activation rewrites Sunbird's plugins.json from this set, so a plugin
+        # toggled or configured inside Discord only stays that way until the
+        # next activation. Anything meant to last goes here.
+        config.plugins = {
+          always-super.enable = true;
+          anonymise-file-names.enable = true;
+          bigger-stream-preview.enable = true;
+          call-timer.enable = true;
+          clear-urls.enable = true;
+          collapse-channels.enable = true;
+          dearrow.enable = true;
+          disable-call-idle.enable = true;
+          fix-embeds.enable = true;
+          game-activity-toggle.enable = true;
+          member-count.enable = true;
+          message-logger.enable = true;
+          # Newly joined servers start fully muted.
+          new-guild-settings = {
+            enable = true;
+            guild = true;
+            everyone = true;
+            role = true;
+            highlights = true;
+            events = true;
+          };
+          # Only the Nitro row and the Gift button; Shop and Quests stay visible.
+          no-ads = {
+            enable = true;
+            nitro = true;
+            gift = true;
+            shop = false;
+            quests = false;
+          };
+          permissions-viewer.enable = true;
+          platform-indicators.enable = true;
+          read-all.enable = true;
+          relationship-notifier.enable = true;
+          show-me-your-name.enable = true;
+          silent-message-toggle.enable = true;
+          silent-typing.enable = true;
+          spotify-tweaks.enable = true;
+          valid-user.enable = true;
+          voice-indicator.enable = true;
         };
-        shikiCodeblocks.enable = true;
-        betterGifPicker.enable = true;
-        biggerStreamPreview.enable = true;
-        callTimer.enable = true;
-        copyEmojiMarkdown.enable = true;
-        copyFileContents.enable = true;
-        disableCallIdle.enable = true;
-        experiments.enable = true;
-        favoriteEmojiFirst.enable = true;
-        forceOwnerCrown.enable = true;
-        gameActivityToggle.enable = true;
-        memberCount.enable = true;
-        mentionAvatars.enable = true;
-        messageLogger = {
-          enable = true;
-          collapseDeleted = true;
-          ignoreBots = true;
-          ignoreSelf = true;
-        };
-        noUnblockToJump.enable = true;
-        permissionsViewer.enable = true;
-        petpet.enable = true;
-        platformIndicators.enable = true;
-        relationshipNotifier = {
-          enable = true;
-          notices = true;
-        };
-        reverseImageSearch.enable = true;
-        sendTimestamps.enable = true;
-        serverListIndicators.enable = true;
-        showConnections.enable = true;
-        showHiddenChannels.enable = true;
-        showHiddenThings.enable = true;
-        silentMessageToggle = {
-          enable = true;
-          autoDisable = false;
-        };
-        silentTyping.enable = false;
-        startupTimings.enable = true;
-        superReactionTweaks.enable = true;
-        typingIndicator.enable = true;
-        typingTweaks.enable = true;
-        unlockedAvatarZoom.enable = true;
-        whoReacted.enable = true;
-        streamingCodecDisabler = {
-          enable = false;
-          disableVp8Codec = false;
-          disableVp9Codec = false;
-          disableAv1Codec = false;
-        };
-        fakeNitro = {
-          enable = true;
-          enableStreamQualityBypass = false;
-          enableEmojiBypass = true;
-          enableStickerBypass = true;
-        };
-        volumeBooster.enable = true;
-        webScreenShareFixes.enable = true;
-        webRichPresence.enable = true;
       };
     };
   };

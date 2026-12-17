@@ -17,7 +17,9 @@ in {
     ../../../../common/home/zen.nix
     ../../../../common/home/steam.nix
     ../../../../common/home/discord.nix
-    ../../../../common/home/arrpc.nix
+    # Parked: arRPC only feeds Vencord on the Electron client, and it takes the
+    # discord-ipc-0 socket that Phoenix's own Rich Presence server wants.
+    # ../../../../common/home/arrpc.nix
     ../../../../common/home/bolt.nix
     ../../../../common/home/osu.nix
     ../../../../common/home/obs.nix

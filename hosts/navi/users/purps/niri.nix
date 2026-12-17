@@ -31,7 +31,7 @@
     spawn-at-startup "blueman-applet"
     spawn-at-startup "${pkgs.xwayland-satellite}/bin/xwayland-satellite" ":11"
     spawn-at-startup "${pkgs.gnome-keyring}/bin/gnome-keyring-daemon" "--start" "--components=secrets"
-    spawn-at-startup "bash" "-c" "${afterNetwork "discord --start-minimized"}"
+    spawn-at-startup "bash" "-c" "${afterNetwork "discord-phoenix --start-minimized"}"
 
     // -------------------------------------------------------------------------
     // Input and outputs
@@ -150,14 +150,6 @@
     window-rule {
         match app-id=r#"^jagex_launcher$"#
         open-maximized true
-    }
-
-    // Discord
-    window-rule {
-        match app-id="discord" title="Discord Updater"
-        match app-id="discord" title="Checking for updates..."
-        open-floating true
-        open-maximized false
     }
 
     // Everything
