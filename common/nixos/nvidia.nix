@@ -12,7 +12,7 @@
     };
     nvidia = {
       # WORKAROUND: 615.x shader compiler crash in libnvidia-gpucomp, see WORKAROUNDS.md
-      branch = "production";
+      branch = lib.mkDefault "production";
       modesetting.enable = true;
       open = true;
     };

@@ -71,6 +71,9 @@
     blueman
   ];
 
+  # WORKAROUND: 620.85.02 stalls the GPU queue under vkd3d-proton, see WORKAROUNDS.md
+  hardware.nvidia.branch = "legacy_580";
+
   # NZXT Kraken: liquidctl's uaccess tag requires logind ACL at plug-in time,
   # which doesn't fire for always-connected devices. Grant access to the
   # hardware-control group rather than every normal user.

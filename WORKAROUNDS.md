@@ -27,6 +27,20 @@ delete both.
 - **Remove when:** a newer new-feature driver passes that reproducer (the
   `original` shader compiles). Switch back to `branch = "latest"`.
 
+### navi's NVIDIA driver held on 580
+
+- **Where:** `hosts/navi/default.nix` (`hardware.nvidia.branch`)
+- **Why:** on 620.85.02 a vkd3d-proton game (VODKA) loses the device with no
+  Xid: the GPU goes idle with submissions in flight and the driver gives up
+  after 16 s, about once in two hours of play. Several users report the same
+  stop on 620.85.02 in https://github.com/skuza-oss/vodka/issues/1050, and
+  clean runs on 580.196.07 (`legacy_580`, the long-term branch). Whether 580
+  ends it on navi is not known yet: this is the test.
+- **Remove when:** the stop also happens on 580 (then the driver is not the
+  cause), or a newer driver runs the game for several sessions without it.
+  Delete the line in `hosts/navi/default.nix`; navi then follows
+  `common/nixos/nvidia.nix` again.
+
 ## Pinned nixpkgs
 
 ### mickey's KDE stack held on Plasma 6.7 (X11)
