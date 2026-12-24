@@ -95,6 +95,11 @@ delete both.
   fork was rebased and force-pushed, orphaning the smithay rev in the locked
   `Cargo.lock`. Run `nix flake update niri-tearing`. `.cache/nix` is persisted
   on navi so an already-fetched rev survives reboots.
+- **If eval fails** on a third-party rev the fork's `Cargo.lock` pins (e.g.
+  `PolyMeilex/libdisplay-info-rs`, orphaned when its PR was squash-merged):
+  updating does not help until the fork rebases. Hold the last good rev with
+  `nix flake lock --override-input niri-tearing github:urayde/niri/<rev>`; the
+  next `flake update` lifts the hold.
 
 ### arrpc (OpenAsar/arrpc PR #143)
 
